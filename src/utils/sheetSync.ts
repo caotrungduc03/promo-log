@@ -55,7 +55,14 @@ export type TwoWaySyncOutcome =
 
 function getDefaultWorkerUrl(): string {
   const envUrl = import.meta.env.VITE_SYNC_WORKER_URL;
-  return typeof envUrl === 'string' ? envUrl.trim() : '';
+  if (typeof envUrl === 'string') {
+    const trimmed = envUrl.trim();
+    if (trimmed) return trimmed;
+    if (envUrl === '') return '';
+  }
+  return typeof window !== 'undefined' && window.location?.origin
+    ? window.location.origin
+    : '';
 }
 
 function buildSyncHeaders(

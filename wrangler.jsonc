@@ -1,8 +1,17 @@
 {
   "name": "promo-log",
+  "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "SHEET_NAME": "Test",
+    "ALLOWED_ORIGIN": "*"
+  },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/sync", "/health"]
   }
 }
