@@ -317,4 +317,31 @@ describe('BackupControls Google Sheet Sync', () => {
       /synced with google sheet \(deleted 1 day\)/i,
     );
   });
+
+  it('shows an error and opens Sync settings when GET /sync returns HTTP 200 non-JSON (SPA fallback HTML)', async () => {
+    window.localStorage.setItem(
+      SYNC_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        workerUrl: 'https://promo-log.trungdc2003.workers.dev',
+        syncSecret: '',
+      }),
+    );
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError('Unexpected token < in JSON');
+      },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<BackupControls store={sampleStore} onImportStore={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /sync to sheet/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /invalid response from worker url/i,
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/worker url/i)).toBeInTheDocument();
+  });
 });

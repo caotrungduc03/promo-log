@@ -111,12 +111,57 @@ export function saveSyncConfig(config: SheetSyncConfig): void {
   window.localStorage.setItem(SYNC_CONFIG_STORAGE_KEY, JSON.stringify(config));
 }
 
+const INVALID_WORKER_URL_ERROR =
+  'Invalid Worker URL. Please check Worker URL in Sync settings.';
+const INVALID_WORKER_RESPONSE_ERROR =
+  'Invalid response from Worker URL. Please check Worker URL in Sync settings (it should point to your sync worker, not the app URL).';
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+async function parseSyncJsonResponse<T extends Record<string, unknown>>(
+  response: Response,
+): Promise<T> {
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new Error(
+      payload?.error || `Sync failed with status ${response.status}.`,
+    );
+  }
+
+  const payload: unknown = await response.json().catch(() => null);
+  if (!isPlainObject(payload) || payload.ok !== true) {
+    throw new Error(INVALID_WORKER_RESPONSE_ERROR);
+  }
+
+  return payload as T;
+}
+
 export function normalizeWorkerSyncUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim().replace(/\/+$/, '');
   if (!trimmed) {
     throw new Error('Please configure your Cloudflare Worker URL first.');
   }
-  return trimmed.endsWith('/sync') ? trimmed : `${trimmed}/sync`;
+
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
+  const withProtocol = hasScheme ? trimmed : `https://${trimmed}`;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(withProtocol);
+  } catch {
+    throw new Error(INVALID_WORKER_URL_ERROR);
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error(INVALID_WORKER_URL_ERROR);
+  }
+
+  const normalized = withProtocol.replace(/\/+$/, '');
+  return normalized.endsWith('/sync') ? normalized : `${normalized}/sync`;
 }
 
 export function getPendingLogsForSync(
@@ -220,23 +265,21 @@ export async function fetchRemoteLogs(
   const endpoint = normalizeWorkerSyncUrl(config.workerUrl);
   const response = await fetch(endpoint, {
     method: 'GET',
+    cache: 'no-store',
     headers: buildSyncHeaders(config, false),
   });
 
-  const payload = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    logs?: Record<string, unknown>;
-  };
+  const payload = await parseSyncJsonResponse<{
+    ok: true;
+    logs?: unknown;
+  }>(response);
 
-  if (!response.ok) {
-    throw new Error(
-      payload.error || `Sync failed with status ${response.status}.`,
-    );
+  if (!isPlainObject(payload.logs)) {
+    throw new Error(INVALID_WORKER_RESPONSE_ERROR);
   }
 
-  const rawLogs = payload.logs ?? {};
   const normalized: Record<string, DayLog> = {};
-  for (const [dateKey, rawLog] of Object.entries(rawLogs)) {
+  for (const [dateKey, rawLog] of Object.entries(payload.logs)) {
     normalized[dateKey] = normalizeDayLog(
       dateKey,
       rawLog,
@@ -265,19 +308,13 @@ async function pushLogsToSheet(
     body: JSON.stringify(bodyPayload),
   });
 
-  const payload = (await response.json().catch(() => ({}))) as {
-    error?: string;
+  const payload = await parseSyncJsonResponse<{
+    ok: true;
     updated?: number;
     appended?: number;
     deleted?: number;
     total?: number;
-  };
-
-  if (!response.ok) {
-    throw new Error(
-      payload.error || `Sync failed with status ${response.status}.`,
-    );
-  }
+  }>(response);
 
   return {
     updated: payload.updated ?? 0,

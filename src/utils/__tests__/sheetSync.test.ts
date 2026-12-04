@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DayLog } from '../../types';
-import { planTwoWaySync } from '../sheetSync';
+import {
+  fetchRemoteLogs,
+  normalizeWorkerSyncUrl,
+  planTwoWaySync,
+} from '../sheetSync';
 
 function makeLog(
   date: string,
@@ -100,5 +104,77 @@ describe('planTwoWaySync', () => {
     expect(plan.conflicts).toHaveLength(1);
     expect(plan.conflicts[0].date).toBe('2026-11-27');
     expect(plan.conflicts[0].local).toBeUndefined();
+  });
+});
+
+describe('normalizeWorkerSyncUrl', () => {
+  it('prepends https:// when scheme is omitted, strips trailing slashes, and preserves /sync', () => {
+    expect(
+      normalizeWorkerSyncUrl('promo-log-sheet-sync.trungdc2003.workers.dev/'),
+    ).toBe('https://promo-log-sheet-sync.trungdc2003.workers.dev/sync');
+
+    expect(
+      normalizeWorkerSyncUrl('https://promo-log-sheet-sync.trungdc2003.workers.dev/sync/'),
+    ).toBe('https://promo-log-sheet-sync.trungdc2003.workers.dev/sync');
+
+    expect(normalizeWorkerSyncUrl('http://localhost:8787')).toBe(
+      'http://localhost:8787/sync',
+    );
+  });
+
+  it('throws on empty or invalid URLs', () => {
+    expect(() => normalizeWorkerSyncUrl('   ')).toThrow(
+      /configure your cloudflare worker url/i,
+    );
+    expect(() => normalizeWorkerSyncUrl('ftp://example.com')).toThrow(
+      /invalid worker url/i,
+    );
+    expect(() => normalizeWorkerSyncUrl('not a valid url')).toThrow(
+      /invalid worker url/i,
+    );
+  });
+});
+
+describe('fetchRemoteLogs', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('throws a Worker URL error when response is HTTP 200 HTML / non-JSON', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError('Unexpected token < in JSON');
+        },
+      }),
+    );
+
+    await expect(
+      fetchRemoteLogs({
+        workerUrl: 'https://promo-log.trungdc2003.workers.dev',
+        syncSecret: '',
+      }),
+    ).rejects.toThrow(/invalid response from worker url/i);
+  });
+
+  it('throws a Worker URL error when JSON payload is missing ok: true or logs object', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({}),
+      }),
+    );
+
+    await expect(
+      fetchRemoteLogs({
+        workerUrl: 'https://promo-log.trungdc2003.workers.dev',
+        syncSecret: '',
+      }),
+    ).rejects.toThrow(/invalid response from worker url/i);
   });
 });

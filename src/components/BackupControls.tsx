@@ -199,7 +199,8 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
         ? error.message
         : 'Failed to sync with Google Sheet.';
     const isUnauthorized = /unauthorized/i.test(rawMessage);
-    if (isUnauthorized) {
+    const shouldOpenSettings = isUnauthorized || /worker url/i.test(rawMessage);
+    if (shouldOpenSettings) {
       setShowSyncSettings(true);
     }
     setFeedback({
