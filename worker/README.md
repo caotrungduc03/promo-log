@@ -1,30 +1,10 @@
-# Promo Log — Google Sheets Sync Worker
+# Promo Log — Sync Worker API
 
-Cloudflare Worker làm proxy trung gian giữa app **Promo Log** và **Google Sheets API** (dùng Service Account, không lộ link/ID Google Sheet ra client).
+Handles `/sync` (`GET`/`POST`) and `/health` (`GET`) in [`src/index.ts`](src/index.ts), authenticating with the Google Sheets API via Service Account.
 
-## 1. Cài đặt & Cấu hình Secrets
+Bundled directly into the root `promo-log` Worker via [`../wrangler.jsonc`](../wrangler.jsonc) (`main: "worker/src/index.ts"`, `run_worker_first: ["/sync", "/health"]`).
 
-```bash
-cd worker
-pnpm install
+- **Required runtime secrets:** `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID`
+- **Optional runtime config:** `SYNC_SECRET` (secret), `SHEET_NAME` (set in `wrangler.jsonc`, fallback `Sheet1`), `ALLOWED_ORIGIN` (set in `wrangler.jsonc`, fallback `*`)
 
-# Tạo file .env ở thư mục gốc dự án từ .env.example rồi điền giá trị thật:
-cp ../.env.example ../.env
-
-# Đẩy toàn bộ biến trong .env gốc lên Cloudflare Secrets trong 1 lệnh:
-pnpm secrets:push
-```
-
-*(Tùy chọn)* Trong `wrangler.toml`, sửa `ALLOWED_ORIGIN` thành domain frontend của bạn (ví dụ `https://your-app.pages.dev`) và `SHEET_NAME` nếu tab Sheet không phải `Sheet1`.
-
-## 2. Chạy thử local & Deploy
-
-```bash
-# Chạy local
-pnpm dev
-
-# Deploy lên Cloudflare
-pnpm deploy
-```
-
-Sau khi deploy, copy URL Worker (dạng `https://promo-log-sheet-sync.<subdomain>.workers.dev`) và dán vào mục **Google Sheet Sync** trong tab **Stats** của app.
+See [`../README.md`](../README.md) for setup, Cloudflare Dashboard configuration, and deployment instructions.
