@@ -424,7 +424,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
                 type="url"
                 value={draftUrl}
                 onChange={(event) => setDraftUrl(event.target.value)}
-                placeholder="https://promo-log-sheet-sync.your-name.workers.dev"
+                placeholder="https://promo-log.your-name.workers.dev"
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
               />
             </div>

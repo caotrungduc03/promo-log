@@ -192,7 +192,7 @@ function formatSheetsApiError(
     return 'Google Sheet not found (404). Check GOOGLE_SHEET_ID and sharing permissions.';
   }
   if (status === 400 && /unable to parse range/i.test(detail)) {
-    return `Sheet tab "${sheetName}" not found (400). Check SHEET_NAME in worker/wrangler.jsonc.`;
+    return `Sheet tab "${sheetName}" not found (400). Check SHEET_NAME in wrangler.jsonc.`;
   }
   if (status === 429) {
     return 'Google Sheets API rate limit exceeded (429). Please try again in a minute.';
@@ -288,7 +288,7 @@ async function getSheetTabId(
   if (match?.properties?.sheetId === undefined) {
     throw new HttpError(
       400,
-      `Sheet tab "${sheetName}" not found (400). Check SHEET_NAME in worker/wrangler.jsonc.`,
+      `Sheet tab "${sheetName}" not found (400). Check SHEET_NAME in wrangler.jsonc.`,
     );
   }
   return match.properties.sheetId;

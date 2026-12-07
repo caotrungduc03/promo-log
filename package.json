@@ -13,10 +13,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b --noEmit",
-    "worker:dev": "pnpm --dir worker dev",
-    "worker:logs": "pnpm --dir worker logs",
-    "worker:secrets": "pnpm --dir worker secrets:push",
-    "worker:deploy": "pnpm --dir worker deploy"
+    "worker:dev": "pnpm build && pnpm dlx wrangler dev",
+    "worker:logs": "pnpm dlx wrangler tail",
+    "worker:secrets": "pnpm dlx wrangler secret bulk .env",
+    "worker:deploy": "pnpm build && pnpm dlx wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
