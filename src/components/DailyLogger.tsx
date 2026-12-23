@@ -57,7 +57,9 @@ export function DailyLogger({
   onUpdateLog,
   onChangeDefaultMinutes,
 }: DailyLoggerProps) {
-  const [activeMinutes, setActiveMinutes] = useState(defaultPomodoroMinutes);
+  const [activeMinutes, setActiveMinutes] = useState(
+    () => log?.pomodoroMinutes ?? defaultPomodoroMinutes,
+  );
   const [resetVersion, setResetVersion] = useState(0);
   const [prevSelectedDate, setPrevSelectedDate] = useState(selectedDate);
   const [prevLog, setPrevLog] = useState(log);
@@ -71,6 +73,9 @@ export function DailyLogger({
     : (log?.sessions ?? EMPTY_SESSIONS);
 
   if (!isStateSynced) {
+    if (prevSelectedDate !== selectedDate) {
+      setActiveMinutes(log?.pomodoroMinutes ?? defaultPomodoroMinutes);
+    }
     setPrevSelectedDate(selectedDate);
     setPrevLog(log);
     setDraftSessions(log?.sessions ?? EMPTY_SESSIONS);
@@ -117,10 +122,10 @@ export function DailyLogger({
     <div className="flex flex-col gap-3.5">
       <section
         aria-label="Total study time"
-        className="flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 px-5 py-4 text-white shadow-lg shadow-emerald-500/20"
+        className="flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-700 px-5 py-4 text-white shadow-lg shadow-emerald-700/20"
       >
         <div>
-          <p className="text-xs font-medium tracking-wide text-emerald-50/90">
+          <p className="text-xs font-medium tracking-wide text-emerald-50">
             Total Study Time
           </p>
           <p
@@ -181,7 +186,7 @@ export function DailyLogger({
           disabled={!hasUnsavedChanges}
           className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-all ${
             hasUnsavedChanges
-              ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 hover:bg-emerald-600 active:scale-[0.99]'
+              ? 'bg-emerald-700 text-white shadow-md shadow-emerald-700/25 hover:bg-emerald-800 active:scale-[0.99]'
               : 'cursor-not-allowed bg-slate-200/80 text-slate-400'
           }`}
         >

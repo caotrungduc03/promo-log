@@ -38,7 +38,7 @@ export function SummaryCards({ days, logs, rangeDays }: SummaryCardsProps) {
         <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
           {formatMinutes(totalMinutes)}
         </p>
-        <p className="mt-1 text-xs text-slate-400">Last {rangeDays} days</p>
+        <p className="mt-1 text-xs text-slate-500">Last {rangeDays} days</p>
       </div>
 
       <div className="rounded-3xl bg-white p-4 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]">
@@ -51,7 +51,7 @@ export function SummaryCards({ days, logs, rangeDays }: SummaryCardsProps) {
         <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
           {formatMinutes(averageMinutes)}
         </p>
-        <p className="mt-1 text-xs text-slate-400 tabular-nums">
+        <p className="mt-1 text-xs text-slate-500 tabular-nums">
           {activeDays}/{rangeDays} active days
         </p>
       </div>

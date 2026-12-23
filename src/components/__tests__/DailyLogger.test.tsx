@@ -351,6 +351,39 @@ describe('DailyLogger 1-tap interactions', () => {
     expect(onLogSaved).toHaveBeenCalledTimes(2);
     expect(onLogSaved.mock.calls[1][0].sessions.afternoon).toEqual([25]);
   });
+
+  it('shows inline error for invalid custom duration and restores saved day pomodoroMinutes on date change', () => {
+    const yesterdayLog: DayLog = {
+      date: YESTERDAY,
+      pomodoroMinutes: 45,
+      sessions: { morning: [45], afternoon: [], evening: [] },
+      updatedAt: '2026-11-25T10:00:00.000Z',
+    };
+    render(<DailyLoggerHarness initialLog={yesterdayLog} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Custom duration' }));
+    const input = screen.getByLabelText('Minutes per session');
+    const applyBtn = screen.getByRole('button', { name: 'Apply' });
+
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.click(applyBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent(/1 and 240 minutes/i);
+
+    fireEvent.change(input, { target: { value: '300' } });
+    fireEvent.click(applyBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent(/1 and 240 minutes/i);
+
+    fireEvent.change(input, { target: { value: '40' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(applyBtn);
+    expect(screen.getByRole('button', { name: 'Custom duration' })).toHaveTextContent('40m');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to yesterday' }));
+    expect(screen.getByRole('button', { name: '45m' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
 });
 
 describe('HistoryLog pagination and delete', () => {
@@ -448,5 +481,36 @@ describe('HistoryLog pagination and delete', () => {
       within(historySection).getByRole('button', { name: 'Confirm delete' }),
     );
     expect(onDeleteLog).toHaveBeenCalledWith(TODAY);
+  });
+
+  it('slides row open when focusing the delete button via keyboard', () => {
+    const logs: Record<string, DayLog> = {
+      [TODAY]: {
+        date: TODAY,
+        sessions: { morning: [25], afternoon: [], evening: [] },
+        updatedAt: '2026-11-26T10:00:00.000Z',
+      },
+    };
+
+    render(
+      <HistoryLog
+        logs={logs}
+        selectedDate={TODAY}
+        todayDate={TODAY}
+        onSelectDate={vi.fn()}
+        onDeleteLog={vi.fn()}
+      />,
+    );
+
+    const historySection = screen.getByRole('region', { name: 'Study log' });
+    const rowButton = within(historySection).getByRole('button', {
+      name: /Today 25m/i,
+    });
+    const deleteButton = within(historySection).getByRole('button', {
+      name: 'Delete log for Today',
+    });
+
+    fireEvent.focus(deleteButton);
+    expect(rowButton.style.transform).toBe('translateX(-76px)');
   });
 });

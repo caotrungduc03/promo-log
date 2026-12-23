@@ -202,7 +202,7 @@ export function StudyChart({
         <div className="flex gap-2">
           {/* Y-axis scale labels */}
           <div
-            className="flex h-44 w-9 shrink-0 flex-col justify-between pb-0.5 text-right text-[11px] font-medium text-slate-400 tabular-nums"
+            className="flex h-44 w-9 shrink-0 flex-col justify-between pb-0.5 text-right text-[11px] font-medium text-slate-500 tabular-nums"
             aria-hidden="true"
           >
             {ticks.map((tick) => (
@@ -334,10 +334,10 @@ export function StudyChart({
                   key={entry.date}
                   className={`flex-1 text-center text-[11px] leading-tight whitespace-nowrap ${
                     isSelected
-                      ? 'font-semibold text-emerald-600'
+                      ? 'font-semibold text-emerald-700'
                       : isToday
                         ? 'font-semibold text-slate-800'
-                        : 'text-slate-400'
+                        : 'text-slate-500'
                   }`}
                 >
                   {label}
@@ -370,7 +370,7 @@ export function StudyChart({
                 aria-label="Edit day"
                 title="Edit day"
                 onClick={() => onSelectDate(selectedEntry.date)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-xs transition-colors hover:bg-emerald-600 active:scale-95"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-xs transition-colors hover:bg-emerald-800 active:scale-95"
               >
                 <Pencil className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -402,7 +402,7 @@ export function StudyChart({
           </div>
         </div>
       ) : (
-        <p className="mt-3 text-center text-xs text-slate-400">
+        <p className="mt-3 text-center text-xs text-slate-500">
           {maxDayMinutes === 0
             ? 'No study data yet'
             : 'Tap any bar to view breakdown'}

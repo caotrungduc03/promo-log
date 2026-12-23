@@ -6,7 +6,7 @@ import { Logo } from './components/Logo';
 import { StatsView } from './components/StatsView';
 import type { DayLog, StudyStore } from './types';
 import { deleteDayLog, loadStore, saveStore, upsertDayLog } from './utils/storage';
-import { formatDateLabel, getTodayDateKey } from './utils/time';
+import { formatDateLabel, getDayTotalMinutes, getTodayDateKey } from './utils/time';
 
 type ActiveTab = 'today' | 'stats';
 
@@ -22,7 +22,11 @@ export default function App() {
   }, [store]);
 
   const handleUpdateLog = useCallback((nextLog: DayLog) => {
-    setStore((prev) => upsertDayLog(prev, nextLog));
+    setStore((prev) =>
+      getDayTotalMinutes(nextLog) === 0
+        ? deleteDayLog(prev, nextLog.date)
+        : upsertDayLog(prev, nextLog),
+    );
   }, []);
 
   const handleDeleteLog = useCallback((date: string) => {
@@ -75,10 +79,10 @@ export default function App() {
               type="button"
               onClick={handleOpenDatePicker}
               aria-label="Select date"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-slate-100/90 px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700 active:scale-[0.98]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-slate-100/90 px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700 active:scale-[0.98]"
             >
               <Calendar
-                className="h-4 w-4 text-emerald-500 shrink-0"
+                className="h-4 w-4 text-emerald-600 shrink-0"
                 aria-hidden="true"
               />
               <span>{formatDateLabel(selectedDate, todayDate)}</span>
@@ -87,7 +91,7 @@ export default function App() {
               ref={dateInputRef}
               type="date"
               value={selectedDate}
-              aria-label="Select date"
+              aria-hidden="true"
               onChange={(event) => {
                 const nextDate = event.target.value;
                 if (nextDate) {
@@ -102,25 +106,27 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-md flex-1 px-4 py-5">
-        {activeTab === 'today' ? (
-          <div className="space-y-5">
-            <DailyLogger
-              selectedDate={selectedDate}
-              todayDate={todayDate}
-              log={currentLog}
-              defaultPomodoroMinutes={store.defaultPomodoroMinutes}
-              onUpdateLog={handleUpdateLog}
-              onChangeDefaultMinutes={handleChangeDefaultMinutes}
-            />
-            <HistoryLog
-              logs={store.logs}
-              selectedDate={selectedDate}
-              todayDate={todayDate}
-              onSelectDate={handleSelectDateAndFocus}
-              onDeleteLog={handleDeleteLog}
-            />
-          </div>
-        ) : (
+        <div
+          className={activeTab === 'today' ? 'space-y-5' : 'hidden'}
+          hidden={activeTab !== 'today'}
+        >
+          <DailyLogger
+            selectedDate={selectedDate}
+            todayDate={todayDate}
+            log={currentLog}
+            defaultPomodoroMinutes={store.defaultPomodoroMinutes}
+            onUpdateLog={handleUpdateLog}
+            onChangeDefaultMinutes={handleChangeDefaultMinutes}
+          />
+          <HistoryLog
+            logs={store.logs}
+            selectedDate={selectedDate}
+            todayDate={todayDate}
+            onSelectDate={handleSelectDateAndFocus}
+            onDeleteLog={handleDeleteLog}
+          />
+        </div>
+        {activeTab === 'stats' && (
           <StatsView
             store={store}
             todayDate={todayDate}
@@ -141,8 +147,8 @@ export default function App() {
             aria-current={activeTab === 'today' ? 'page' : undefined}
             className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-semibold min-h-12 transition-colors ${
               activeTab === 'today'
-                ? 'bg-emerald-50 text-emerald-600'
-                : 'text-slate-400 hover:text-slate-700'
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
@@ -154,8 +160,8 @@ export default function App() {
             aria-current={activeTab === 'stats' ? 'page' : undefined}
             className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-2 text-xs font-semibold min-h-12 transition-colors ${
               activeTab === 'stats'
-                ? 'bg-emerald-50 text-emerald-600'
-                : 'text-slate-400 hover:text-slate-700'
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <BarChart3 className="h-5 w-5" aria-hidden="true" />

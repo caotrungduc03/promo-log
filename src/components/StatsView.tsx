@@ -43,9 +43,9 @@ export function StatsView({
               type="button"
               aria-pressed={isActive}
               onClick={() => setRangeDays(option)}
-              className={`min-h-[40px] rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
+              className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${
                 isActive
-                  ? 'bg-white text-emerald-600 shadow-sm'
+                  ? 'bg-white text-emerald-700 shadow-sm'
                   : 'text-slate-600 hover:text-slate-800'
               }`}
             >

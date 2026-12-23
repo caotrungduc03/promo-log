@@ -151,26 +151,17 @@ function SwipeableHistoryItem({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
-      {canDelete && !isConfirmingDelete && (
-        <div
-          className={`absolute inset-y-0 right-0 flex w-[92px] items-stretch transition-opacity duration-150 ${
-            showDeleteAction
-              ? 'opacity-100'
-              : 'pointer-events-none opacity-0'
-          }`}
-        >
-          <button
-            type="button"
-            aria-label={`Delete log for ${dateLabel}`}
-            onClick={() => onRequestDelete(log.date)}
-            className="flex w-full items-center justify-center bg-rose-500 pl-4 text-white transition-colors hover:bg-rose-600 active:bg-rose-700"
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
+    <div
+      className="relative overflow-hidden rounded-2xl"
+      onBlur={(event) => {
+        if (
+          !isConfirmingDelete &&
+          !event.currentTarget.contains(event.relatedTarget as Node | null)
+        ) {
+          onCloseSwipe();
+        }
+      }}
+    >
       {isConfirmingDelete && (
         <div className="absolute inset-0 z-20 flex items-center justify-between gap-2 rounded-2xl bg-rose-50 px-3.5">
           <span className="text-sm font-semibold text-rose-900">
@@ -181,7 +172,7 @@ function SwipeableHistoryItem({
               type="button"
               aria-label="Cancel delete"
               onClick={onCancelDelete}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-600 transition-colors hover:bg-slate-100 active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-700 transition-colors hover:bg-slate-100 active:scale-95"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -189,7 +180,7 @@ function SwipeableHistoryItem({
               type="button"
               aria-label="Confirm delete"
               onClick={() => onConfirmDelete(log.date)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500 text-white shadow-sm shadow-rose-500/25 transition-colors hover:bg-rose-600 active:scale-95"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm shadow-rose-600/25 transition-colors hover:bg-rose-700 active:scale-95"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -231,13 +222,13 @@ function SwipeableHistoryItem({
           </span>
         </div>
 
-        <div className="grid grid-cols-4 gap-2 text-sm font-semibold tabular-nums">
+        <div className="grid grid-cols-3 gap-2 text-sm font-semibold tabular-nums">
           <span
             aria-label={`Morning ${formatMinutes(morningMinutes)}`}
             className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-50/90 px-2 py-1 whitespace-nowrap text-amber-700"
           >
             <Sunrise
-              className="h-4 w-4 shrink-0 text-amber-500"
+              className="h-4 w-4 shrink-0 text-amber-600"
               aria-hidden="true"
             />
             {formatMinutes(morningMinutes)}
@@ -247,7 +238,7 @@ function SwipeableHistoryItem({
             className="flex items-center justify-center gap-1.5 rounded-xl bg-sky-50/90 px-2 py-1 whitespace-nowrap text-sky-700"
           >
             <Sun
-              className="h-4 w-4 shrink-0 text-sky-500"
+              className="h-4 w-4 shrink-0 text-sky-600"
               aria-hidden="true"
             />
             {formatMinutes(afternoonMinutes)}
@@ -257,13 +248,33 @@ function SwipeableHistoryItem({
             className="flex items-center justify-center gap-1.5 rounded-xl bg-violet-50/90 px-2 py-1 whitespace-nowrap text-violet-700"
           >
             <MoonStar
-              className="h-4 w-4 shrink-0 text-violet-500"
+              className="h-4 w-4 shrink-0 text-violet-600"
               aria-hidden="true"
             />
             {formatMinutes(eveningMinutes)}
           </span>
         </div>
       </button>
+
+      {canDelete && !isConfirmingDelete && (
+        <div
+          className={`absolute inset-y-0 right-0 flex w-[92px] items-stretch transition-opacity duration-150 ${
+            showDeleteAction
+              ? 'opacity-100'
+              : 'pointer-events-none opacity-0'
+          }`}
+        >
+          <button
+            type="button"
+            aria-label={`Delete log for ${dateLabel}`}
+            onFocus={() => onOpenSwipe(log.date)}
+            onClick={() => onRequestDelete(log.date)}
+            className="flex w-full items-center justify-center bg-rose-600 pl-4 text-white transition-colors hover:bg-rose-700 active:bg-rose-800"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -315,13 +326,13 @@ export function HistoryLog({
           </span>
           <h2 className="text-base font-semibold text-slate-900">Study Log</h2>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500 tabular-nums">
+        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
           {entries.length}
         </span>
       </div>
 
       {entries.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-400">
+        <p className="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
           No study sessions yet
         </p>
       ) : (
@@ -364,12 +375,12 @@ export function HistoryLog({
                   setConfirmDeleteDate(null);
                   setPage(Math.max(1, safePage - 1));
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-slate-100 disabled:hover:text-slate-700"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <span className="text-xs font-semibold text-slate-500 tabular-nums">
+              <span className="text-xs font-semibold text-slate-600 tabular-nums">
                 {safePage} / {totalPages}
               </span>
 
@@ -382,7 +393,7 @@ export function HistoryLog({
                   setConfirmDeleteDate(null);
                   setPage(Math.min(totalPages, safePage + 1));
                 }}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors hover:bg-emerald-50 hover:text-emerald-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-slate-100 disabled:hover:text-slate-700"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>

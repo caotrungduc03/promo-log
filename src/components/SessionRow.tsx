@@ -26,26 +26,26 @@ const SESSION_THEMES: Record<SessionKey, SessionTheme> = {
   morning: {
     icon: Sunrise,
     badgeBg: 'bg-amber-100',
-    badgeText: 'text-amber-600',
+    badgeText: 'text-amber-700',
     activeButton:
-      'bg-amber-400 text-white shadow-md shadow-amber-400/30 hover:bg-amber-500',
-    totalText: 'text-amber-600',
+      'bg-amber-400 text-amber-950 shadow-md shadow-amber-400/30 hover:bg-amber-500',
+    totalText: 'text-amber-700',
   },
   afternoon: {
     icon: Sun,
     badgeBg: 'bg-sky-100',
-    badgeText: 'text-sky-600',
+    badgeText: 'text-sky-700',
     activeButton:
-      'bg-sky-400 text-white shadow-md shadow-sky-400/30 hover:bg-sky-500',
-    totalText: 'text-sky-600',
+      'bg-sky-400 text-sky-950 shadow-md shadow-sky-400/30 hover:bg-sky-500',
+    totalText: 'text-sky-700',
   },
   evening: {
     icon: MoonStar,
     badgeBg: 'bg-violet-100',
-    badgeText: 'text-violet-600',
+    badgeText: 'text-violet-700',
     activeButton:
-      'bg-violet-500 text-white shadow-md shadow-violet-500/30 hover:bg-violet-600',
-    totalText: 'text-violet-600',
+      'bg-violet-600 text-white shadow-md shadow-violet-600/30 hover:bg-violet-700',
+    totalText: 'text-violet-700',
   },
 };
 
@@ -140,9 +140,9 @@ export function SessionRow({
           >
             <SessionIcon className="h-4 w-4" aria-hidden="true" />
           </span>
-          <h3 className="text-base font-semibold text-slate-900">{label}</h3>
+          <h2 className="text-base font-semibold text-slate-900">{label}</h2>
           {safeCount > 0 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500 tabular-nums">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
               {safeCount}
             </span>
           )}
@@ -151,7 +151,7 @@ export function SessionRow({
         <span
           data-testid={`session-total-${sessionKey}`}
           className={`text-sm font-bold tabular-nums ${
-            totalMinutes > 0 ? theme.totalText : 'text-slate-400'
+            totalMinutes > 0 ? theme.totalText : 'text-slate-500'
           }`}
         >
           {formatMinutes(totalMinutes)}
@@ -181,7 +181,7 @@ export function SessionRow({
               className={`flex h-14 w-13 min-h-14 min-w-13 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl transition-all active:scale-95 ${
                 isActive
                   ? theme.activeButton
-                  : 'bg-slate-100 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-800'
               }`}
             >
               <span className="flex items-center gap-0.5">
@@ -208,7 +208,7 @@ export function SessionRow({
           type="button"
           aria-label={`${label}: add session`}
           onClick={handleAddSlot}
-          className="flex h-14 w-13 min-h-14 min-w-13 shrink-0 items-center justify-center rounded-2xl bg-slate-100/80 text-slate-500 transition-all hover:bg-emerald-50 hover:text-emerald-600 active:scale-95"
+          className="flex h-14 w-13 min-h-14 min-w-13 shrink-0 items-center justify-center rounded-2xl bg-slate-100/80 text-slate-600 transition-all hover:bg-emerald-50 hover:text-emerald-700 active:scale-95"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
         </button>

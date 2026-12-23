@@ -331,7 +331,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
             type="button"
             onClick={handleSyncToSheet}
             disabled={isSyncing}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSyncing ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
         </div>
 
         {syncConfig.lastSyncedAt && (
-          <p className="mt-2 text-[11px] text-slate-400">
+          <p className="mt-2 text-[11px] text-slate-500">
             Last synced:{' '}
             {new Date(syncConfig.lastSyncedAt).toLocaleString()}
           </p>
@@ -390,7 +390,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
                     onClick={() =>
                       handleResolveConflict(conflict.date, 'local')
                     }
-                    className="rounded-xl bg-emerald-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                    className="min-h-11 rounded-xl bg-emerald-700 px-3 py-2 font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60"
                   >
                     Overwrite DB
                   </button>
@@ -400,7 +400,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
                     onClick={() =>
                       handleResolveConflict(conflict.date, 'remote')
                     }
-                    className="rounded-xl bg-sky-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-sky-700 disabled:opacity-60"
+                    className="min-h-11 rounded-xl bg-sky-700 px-3 py-2 font-semibold text-white transition-colors hover:bg-sky-800 disabled:opacity-60"
                   >
                     Pull from DB
                   </button>
@@ -425,7 +425,7 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
                 value={draftUrl}
                 onChange={(event) => setDraftUrl(event.target.value)}
                 placeholder="https://promo-log.your-name.workers.dev"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 focus:border-emerald-600"
               />
             </div>
 
@@ -442,14 +442,14 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
                 value={draftSecret}
                 onChange={(event) => setDraftSecret(event.target.value)}
                 placeholder="Optional Bearer secret"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500"
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 focus:border-emerald-600"
               />
             </div>
 
             <button
               type="button"
               onClick={handleSaveSyncSettings}
-              className="w-full rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
+              className="min-h-11 w-full rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
             >
               Save settings
             </button>

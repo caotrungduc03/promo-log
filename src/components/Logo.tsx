@@ -35,9 +35,9 @@ export function Logo() {
           fill="#fef08a"
         />
       </svg>
-      <span className="text-lg font-bold tracking-tight text-slate-900">
-        Promo <span className="text-emerald-600">Log</span>
-      </span>
+      <h1 className="text-lg font-bold tracking-tight text-slate-900">
+        Promo <span className="text-emerald-700">Log</span>
+      </h1>
     </div>
   );
 }
