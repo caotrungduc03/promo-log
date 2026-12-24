@@ -6,12 +6,16 @@ import {
   CloudUpload,
   DatabaseBackup,
   Download,
+  Eye,
+  EyeOff,
   Loader2,
+  PlugZap,
   Settings2,
   Upload,
 } from 'lucide-react';
 import type { StudyStore } from '../types';
 import {
+  fetchRemoteLogs,
   getPendingLogsForSync,
   loadSyncConfig,
   resolveTwoWaySyncConflicts,
@@ -64,6 +68,8 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
     () => syncConfig.syncSecret,
   );
   const [showSyncSettings, setShowSyncSettings] = useState<boolean>(false);
+  const [showSecret, setShowSecret] = useState<boolean>(false);
+  const [isTesting, setIsTesting] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [pendingConflicts, setPendingConflicts] = useState<{
     conflicts: SyncConflict[];
@@ -151,6 +157,38 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
       type: 'success',
       message: 'Google Sheet sync settings saved.',
     });
+  };
+
+  const handleTestConnection = async () => {
+    const url = draftUrl.trim();
+    if (!url) {
+      setFeedback({
+        type: 'error',
+        message: 'Please configure your Cloudflare Worker URL first.',
+      });
+      return;
+    }
+
+    setIsTesting(true);
+    setFeedback(null);
+    try {
+      const remoteLogs = await fetchRemoteLogs(
+        {
+          workerUrl: url,
+          syncSecret: draftSecret.trim(),
+        },
+        store.defaultPomodoroMinutes,
+      );
+      const count = Object.keys(remoteLogs).length;
+      setFeedback({
+        type: 'success',
+        message: `Connection successful (${count} ${count === 1 ? 'day' : 'days'} found).`,
+      });
+    } catch (error) {
+      handleSyncError(error);
+    } finally {
+      setIsTesting(false);
+    }
   };
 
   const applySyncedOutcome = (result: {
@@ -436,23 +474,54 @@ export function BackupControls({ store, onImportStore }: BackupControlsProps) {
               >
                 Sync Secret
               </label>
-              <input
-                id="sync-secret-input"
-                type="password"
-                value={draftSecret}
-                onChange={(event) => setDraftSecret(event.target.value)}
-                placeholder="Optional Bearer secret"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-800 focus:border-emerald-600"
-              />
+              <div className="relative mt-1">
+                <input
+                  id="sync-secret-input"
+                  type={showSecret ? 'text' : 'password'}
+                  value={draftSecret}
+                  onChange={(event) => setDraftSecret(event.target.value)}
+                  placeholder="Optional Bearer secret"
+                  className="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-11 pl-3 text-xs text-slate-800 focus:border-emerald-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSecret((prev) => !prev)}
+                  aria-label={showSecret ? 'Hide secret' : 'Show secret'}
+                  aria-pressed={showSecret}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-700"
+                >
+                  {showSecret ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleSaveSyncSettings}
-              className="min-h-11 w-full rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
-            >
-              Save settings
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleTestConnection}
+                disabled={isTesting || isSyncing}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isTesting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <PlugZap className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{isTesting ? 'Testing...' : 'Test connection'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveSyncSettings}
+                className="min-h-11 rounded-xl bg-slate-800 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-900"
+              >
+                Save settings
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -344,4 +344,49 @@ describe('BackupControls Google Sheet Sync', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByLabelText(/worker url/i)).toBeInTheDocument();
   });
+
+  it('toggles sync secret visibility and tests draft connection without saving', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        logs: sampleStore.logs,
+      }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<BackupControls store={sampleStore} onImportStore={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /sync settings/i }));
+
+    const secretInput = screen.getByLabelText(/sync secret/i);
+    expect(secretInput).toHaveAttribute('type', 'password');
+
+    fireEvent.click(screen.getByRole('button', { name: /show secret/i }));
+    expect(secretInput).toHaveAttribute('type', 'text');
+
+    fireEvent.click(screen.getByRole('button', { name: /hide secret/i }));
+    expect(secretInput).toHaveAttribute('type', 'password');
+
+    fireEvent.change(screen.getByLabelText(/worker url/i), {
+      target: { value: 'https://draft-worker.example.workers.dev' },
+    });
+    fireEvent.change(secretInput, {
+      target: { value: 'draft-secret' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /test connection/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /connection successful \(1 day found\)/i,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://draft-worker.example.workers.dev/sync');
+    expect(init.method).toBe('GET');
+    expect(init.headers).toMatchObject({
+      Authorization: 'Bearer draft-secret',
+    });
+    expect(window.localStorage.getItem(SYNC_CONFIG_STORAGE_KEY)).toBeNull();
+    expect(screen.getByLabelText(/worker url/i)).toBeInTheDocument();
+  });
 });

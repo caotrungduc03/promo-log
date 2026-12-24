@@ -28,7 +28,7 @@ const SESSION_THEMES: Record<SessionKey, SessionTheme> = {
     badgeBg: 'bg-amber-100',
     badgeText: 'text-amber-700',
     activeButton:
-      'bg-amber-400 text-amber-950 shadow-md shadow-amber-400/30 hover:bg-amber-500',
+      'bg-amber-700 text-white shadow-md shadow-amber-700/30 hover:bg-amber-800',
     totalText: 'text-amber-700',
   },
   afternoon: {
@@ -36,7 +36,7 @@ const SESSION_THEMES: Record<SessionKey, SessionTheme> = {
     badgeBg: 'bg-sky-100',
     badgeText: 'text-sky-700',
     activeButton:
-      'bg-sky-400 text-sky-950 shadow-md shadow-sky-400/30 hover:bg-sky-500',
+      'bg-sky-700 text-white shadow-md shadow-sky-700/30 hover:bg-sky-800',
     totalText: 'text-sky-700',
   },
   evening: {
